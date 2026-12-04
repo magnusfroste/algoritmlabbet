@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Algoritmlabbet – programmering och algoritmer</title>
+  <meta name="description" content="Följ kod steg för steg, styr en robot och ett trafikljus, hitta buggar och jämför sorteringsalgoritmer. Programmering för åk 7–9.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#1f4e5f">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Algoritmlabbet</h1>
+      <p class="lead">En dator gör exakt det du skriver – inte det du menar. Läs, bygg, felsök och jämför program.</p>
+      <div class="stations">
+        <button class="station" data-go="trace" type="button"><span class="glyph" aria-hidden="true">x = 3</span><b>Följ koden</b><small>variabler, om-satser och loopar steg för steg</small><i id="star-trace"></i></button>
+        <button class="station" data-go="robot" type="button"><span class="glyph" aria-hidden="true">↑ ↱ ↑</span><b>Robotbanan</b><small>bygg ett program som tar roboten till flaggan</small><i id="star-robot"></i></button>
+        <button class="station" data-go="light" type="button"><span class="glyph" aria-hidden="true">● ● ●</span><b>Trafikljuset</b><small>styr ljusen med kod och sensorer</small><i id="star-light"></i></button>
+        <button class="station" data-go="bug" type="button"><span class="glyph" aria-hidden="true">{ ! }</span><b>Hitta buggen</b><small>programmet gör fel – var och varför?</small><i id="star-bug"></i></button>
+        <button class="station" data-go="sort" type="button"><span class="glyph" aria-hidden="true">▁▃▅▇</span><b>Sortera</b><small>var bubbelsorteringen och räkna jämförelserna</small><i id="star-sort"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="glyph" aria-hidden="true">?</span><b>Slutquiz</b><small>åtta blandade frågor, med förklaring</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row">
+        <button class="secondary" data-go="info" type="button">Om appen och för läraren</button>
+      </div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</p>
+    </section>
+
+    <!-- Station 1: predict what a program does, then step through it -->
+    <section class="screen" id="trace" hidden>
+      <h2>Följ koden <span class="count" id="tr-count"></span></h2>
+      <p class="question" id="tr-q"></p>
+      <ol class="code" id="tr-code" aria-label="Programmet"></ol>
+      <div class="choices two" id="tr-choices"></div>
+      <p class="feedback" id="tr-fb" aria-live="assertive"></p>
+      <div class="stepper" id="tr-step" hidden>
+        <div class="state"><div class="vars" id="tr-vars" aria-label="Variablerna"></div><div class="console" id="tr-out" aria-label="Utskrift"></div></div>
+        <p class="note" id="tr-note" aria-live="polite"></p>
+        <div class="row">
+          <button class="secondary" id="tr-next" type="button">Nästa steg ›</button>
+          <button class="plain" id="tr-all" type="button">Till slutet »</button>
+        </div>
+      </div>
+      <div class="row"><button class="plain" id="tr-show" type="button" hidden>Stega igenom programmet</button><button class="primary" id="tr-go" type="button" hidden>Nästa uppgift</button></div>
+      <div id="tr-done"></div>
+    </section>
+
+    <!-- Station 2: build a program for a robot by tapping blocks -->
+    <section class="screen" id="robot" hidden>
+      <h2>Robotbanan <span class="count" id="rb-count"></span></h2>
+      <p class="task" id="rb-task">Få roboten till flaggan ⚑. Vänster och höger räknas från robotens håll.</p>
+      <div class="robot-wrap">
+        <div class="grid-box"><div class="grid" id="rb-grid" role="img" aria-label="Banan"></div></div>
+        <div class="side">
+          <div class="blocks">
+            <button class="block" id="rb-fwd" type="button" aria-label="Lägg till: gå fram"><b aria-hidden="true">↑</b><small>gå fram</small></button>
+            <button class="block" id="rb-left" type="button" aria-label="Lägg till: sväng vänster"><b aria-hidden="true">↰</b><small>vänster</small></button>
+            <button class="block" id="rb-right" type="button" aria-label="Lägg till: sväng höger"><b aria-hidden="true">↱</b><small>höger</small></button>
+            <button class="block rep" id="rb-rep" type="button" aria-pressed="false" aria-label="Upprepa nästa block"><b aria-hidden="true">⟳</b><small>upprepa</small></button>
+          </div>
+          <ol class="prog" id="rb-prog" aria-label="Ditt program. Tryck på en rad för att ta bort den."></ol>
+          <div class="row">
+            <button class="plain" id="rb-undo" type="button" aria-label="Ta bort sista raden">↶ Ångra</button>
+            <button class="plain" id="rb-clear" type="button">Rensa</button>
+            <button class="primary" id="rb-run" type="button">▶ Kör</button>
+          </div>
+        </div>
+      </div>
+      <p class="feedback" id="rb-fb" aria-live="assertive"></p>
+      <div class="row"><button class="primary" id="rb-go" type="button" hidden>Nästa bana</button></div>
+      <div id="rb-done"></div>
+    </section>
+
+    <!-- Station 3: a traffic-light controller with a gap -->
+    <section class="screen" id="light" hidden>
+      <h2>Trafikljuset <span class="count" id="tl-count"></span></h2>
+      <p class="task" id="tl-goal"></p>
+      <div class="light-wrap">
+        <div class="lights" aria-live="polite">
+          <figure class="lamp-post" aria-label="Ljus för bilar"><div class="lamps"><i data-l="röd"></i><i data-l="gul"></i><i data-l="grön"></i></div><figcaption>Bilar<br><b id="tl-car">av</b></figcaption></figure>
+          <figure class="lamp-post walk" aria-label="Ljus för gående"><div class="lamps"><i data-l="röd">✋</i><i data-l="grön">🚶</i></div><figcaption>Gående<br><b id="tl-walk">av</b></figcaption></figure>
+          <p class="clock" id="tl-clock">0 s</p>
+        </div>
+        <ol class="code" id="tl-code" aria-label="Programmet"></ol>
+      </div>
+      <p class="hint" id="tl-hint">Välj vad som ska stå i luckan och tryck Kör.</p>
+      <div class="choices" id="tl-choices"></div>
+      <div class="row">
+        <button class="primary" id="tl-run" type="button" disabled>▶ Kör</button>
+        <button class="plain" id="tl-skip" type="button" hidden>Till slutet »</button>
+        <button class="primary" id="tl-go" type="button" hidden>Nästa uppgift</button>
+      </div>
+      <div class="timeline" id="tl-time" aria-label="Tidslinje"></div>
+      <p class="feedback" id="tl-fb" aria-live="assertive"></p>
+      <div id="tl-done"></div>
+    </section>
+
+    <!-- Station 4: find the bug -->
+    <section class="screen" id="bug" hidden>
+      <h2>Hitta buggen <span class="count" id="bg-count"></span></h2>
+      <p class="task" id="bg-goal"></p>
+      <div class="testrun" id="bg-test"></div>
+      <ol class="code tap" id="bg-code" aria-label="Programmet. Tryck på raden med felet."></ol>
+      <p class="hint" id="bg-hint"></p>
+      <div class="choices" id="bg-choices"></div>
+      <p class="feedback" id="bg-fb" aria-live="assertive"></p>
+      <div class="row"><button class="primary" id="bg-go" type="button" hidden>Nästa program</button></div>
+      <div id="bg-done"></div>
+    </section>
+
+    <!-- Station 5: bubble sort by hand, then a race -->
+    <section class="screen" id="sort" hidden>
+      <h2>Sortera <span class="count" id="so-count"></span></h2>
+      <p class="task" id="so-task">Du är bubbelsorteringen. Jämför de två markerade staplarna: står den större först ska de byta plats.</p>
+      <div class="bars" id="so-bars" aria-live="polite"></div>
+      <p class="tally" id="so-tally"></p>
+      <div class="row big" id="so-btns">
+        <button class="primary" id="so-swap" type="button">⇄ Byt plats</button>
+        <button class="secondary" id="so-keep" type="button">✓ Låt stå</button>
+      </div>
+      <p class="feedback" id="so-fb" aria-live="assertive"></p>
+      <div id="so-done"></div>
+      <div class="race" id="so-race" hidden>
+        <h3>Kapplöpning: hur många jämförelser?</h3>
+        <p class="small">Samma slumpade tal, två algoritmer. Båda gör en jämförelse per tick.</p>
+        <div class="row" id="so-n">
+          <button class="plain" data-n="10" type="button">10 tal</button>
+          <button class="plain" data-n="30" type="button">30 tal</button>
+          <button class="plain" data-n="100" type="button">100 tal</button>
+        </div>
+        <div class="race-grid">
+          <figure><figcaption>Bubbelsortering <b id="so-c1">0</b></figcaption><canvas id="so-cv1" width="400" height="160" aria-label="Bubbelsortering"></canvas></figure>
+          <figure><figcaption>Sammanslagning (merge sort) <b id="so-c2">0</b></figcaption><canvas id="so-cv2" width="400" height="160" aria-label="Sammanslagningssortering"></canvas></figure>
+        </div>
+        <p class="small" id="so-sum"></p>
+      </div>
+    </section>
+
+    <!-- The quiz: core.js fills it from BANK in app.js -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutquiz <span class="count" id="q-count"></span></h2>
+      <p class="question" id="q-text"></p>
+      <div class="choices" id="q-choices"></div>
+      <p class="feedback" id="q-fb" aria-live="assertive"></p>
+      <button class="primary" id="q-next" type="button" hidden>Nästa fråga</button>
+    </section>
+
+    <!-- About the app and for the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>Om Algoritmlabbet</h2>
+      <div class="card">
+        <p>Algoritmlabbet tränar programmering med en enkel pseudokod på svenska: sekvens, val (om/annars), loopar, variabler och funktioner. Eleven förutsäger vad ett program gör och stegar sedan igenom det med variablerna synliga, bygger program för en robot och ett trafikljus, felsöker trasiga program och jämför två sorteringsalgoritmer.</p>
+        <h3>Det här tränar appen (Lgr22)</h3>
+        <ul>
+          <li><b>MA.7-9.2.5</b> – Programmering i visuell och textbaserad programmeringsmiljö. Hur algoritmer skapas, testas och förbättras vid programmering.</li>
+          <li><b>MA.7-9.2.2</b> – Variablers användning i algebraiska uttryck, formler, ekvationer och funktioner.</li>
+          <li><b>TK.7-9.2.2</b> – Tekniska lösningar för styrning och reglering med hjälp av elektronik och olika typer av sensorer. Hur tekniska lösningar som utnyttjar elektronik kan programmeras. Begrepp som används i samband med detta.</li>
+        </ul>
+        <h3>I en lektion</h3>
+        <ol>
+          <li>Starta med Följ koden i helklass: låt eleverna gissa svaret innan ni stegar igenom programmet tillsammans.</li>
+          <li>Låt eleverna arbeta i par med Robotbanan, Trafikljuset och Hitta buggen – den ena läser koden högt, den andra trycker.</li>
+          <li>Avsluta med Sortera och kapplöpningen: varför spelar antalet jämförelser roll när listan blir lång? Slutquizet passar som exit ticket.</li>
+        </ol>
+        <h3>Språket i appen</h3>
+        <p class="mono">x = 5 · om x &gt; 3: · annars: · upprepa 3 gånger: · för i från 1 till 5: · medan x &lt; 10: · funktion dubbla(n): · returnera n * 2 · skriv x · vänta 2</p>
+        <p class="small">Indrag visar vad som hör till en om-sats, en loop eller en funktion – som i Python. <span class="mono">==</span> jämför, <span class="mono">=</span> ger en variabel ett värde, <span class="mono">%</span> ger resten vid division. Ingenting sparas utom stjärnorna, och de stannar på enheten.</p>
+      </div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="lang.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
